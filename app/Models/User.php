@@ -46,4 +46,16 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function departamento()
+    {
+        return $this->belongsTo(Departamento::class);
+    }
+
+    public function comunicadosLidos()
+    {
+        return $this->belongsToMany(Comunicado::class, 'comunicado_leituras')
+                    ->withPivot('lido_em')
+                    ->withTimestamps();
+    }
 }
