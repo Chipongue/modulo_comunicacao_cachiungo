@@ -22,6 +22,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'tipo_perfil',
+        'departamento_id',
     ];
 
     /**
@@ -45,5 +47,17 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function departamento()
+    {
+        return $this->belongsTo(Departamento::class);
+    }
+
+    public function comunicadosLidos()
+    {
+        return $this->belongsToMany(Comunicado::class, 'comunicado_leituras')
+                    ->withPivot('lido_em')
+                    ->withTimestamps();
     }
 }
