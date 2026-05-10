@@ -1,0 +1,1 @@
+include "indexphp";<?php /**PATH S:\Repository\modulo_comunicacao_cachiungo\resources\views/teste.blade.php ENDPATH**/ ?>
