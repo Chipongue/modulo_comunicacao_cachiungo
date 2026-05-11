@@ -5,11 +5,18 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DepartamentoController;
 use App\Http\Controllers\ComunicadoController;
 
+use App\Http\Controllers\AuthController;
+
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('comunicados.index');
 });
 
-Route::middleware([])->group(function () {
+// Authentication Routes
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware(['auth'])->group(function () {
     
     // Gestão de Categorias
     Route::resource('categorias', CategoriaController::class);
