@@ -28,7 +28,7 @@
 
         <div class="flex justify-between mt-4">
             <button type="submit" class="btn btn-primary">Salvar Alterações</button>
-            <button form="delete-form" class="btn btn-danger" type="submit" onclick="return confirm('Após remover, utilizadores ou referências fiquem quebrados. Continuar?')">Remover</button>
+            <button form="delete-form" class="btn btn-danger" type="submit" onclick="return confirm('Tem a certeza que deseja eliminar este departamento?')">Eliminar</button>
         </div>
     </form>
 

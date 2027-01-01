@@ -16,11 +16,11 @@ class RoleAndUserSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         // 1. Criar Roles (Perfis)
-        $roleAdmin = Role::create(['name' => 'admin']);
-        $roleDirector = Role::create(['name' => 'director']);
-        $roleTeacher = Role::create(['name' => 'professor']);
-        $roleStudent = Role::create(['name' => 'aluno']);
-        $roleParent = Role::create(['name' => 'encarregado']);
+        $roleAdmin = Role::firstOrCreate(['name' => 'admin']);
+        $roleDirector = Role::firstOrCreate(['name' => 'director']);
+        $roleTeacher = Role::firstOrCreate(['name' => 'professor']);
+        $roleStudent = Role::firstOrCreate(['name' => 'aluno']);
+        $roleParent = Role::firstOrCreate(['name' => 'encarregado']);
 
         // 2. Criar Utilizadores de Teste
         
@@ -56,5 +56,36 @@ class RoleAndUserSeeder extends Seeder
             ]
         );
         $aluno->assignRole($roleStudent);
+
+        // Encarregado
+        $encarregado = User::firstOrCreate(
+            ['email' => 'encarregado@cachiungo.ao'],
+            [
+                'name' => 'Pai do Estudante',
+                'password' => Hash::make('password123'),
+                'tipo_perfil' => 'encarregado'
+            ]
+        );
+        $encarregado->assignRole($roleParent);
+
+        // Vincular Encarregado ao Aluno
+        if (!$encarregado->educandos()->where('aluno_id', $aluno->id)->exists()) {
+            $encarregado->educandos()->attach($aluno->id);
+        }
+
+        // Criar mensagem inicial se não houver
+        if (\App\Models\Mensagem::count() === 0) {
+            \App\Models\Mensagem::create([
+                'remetente_id' => $encarregado->id,
+                'destinatario_id' => $admin->id,
+                'conteudo' => 'Olá! Gostaria de saber como consultar as faltas do meu educando.',
+            ]);
+            
+            \App\Models\Mensagem::create([
+                'remetente_id' => $admin->id,
+                'destinatario_id' => $encarregado->id,
+                'conteudo' => 'Boa tarde! Pode verificar essa informação através do portal principal do município, na secção académica.',
+            ]);
+        }
     }
 }

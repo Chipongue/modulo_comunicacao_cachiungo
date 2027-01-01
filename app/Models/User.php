@@ -61,4 +61,35 @@ class User extends Authenticatable
                     ->withPivot('lido_em')
                     ->withTimestamps();
     }
+
+    public function educandos()
+    {
+        return $this->belongsToMany(User::class, 'encarregado_aluno', 'encarregado_id', 'aluno_id');
+    }
+
+    public function encarregados()
+    {
+        return $this->belongsToMany(User::class, 'encarregado_aluno', 'aluno_id', 'encarregado_id');
+    }
+
+    public function mensagensEnviadas()
+    {
+        return $this->hasMany(Mensagem::class, 'remetente_id');
+    }
+
+    public function mensagensRecebidas()
+    {
+        return $this->hasMany(Mensagem::class, 'destinatario_id');
+    }
+
+    /**
+     * Identifica administradores e gestores autorizados a gerir a comunicação institucional.
+     *
+     * Valores de tipo_perfil na tabela users: 'aluno', 'encarregado', 'funcionario'.
+     */
+    public function podeGerirComunicacao(): bool
+    {
+        return $this->hasAnyRole(['admin', 'director'])
+            || ($this->tipo_perfil === 'funcionario' && ! $this->hasAnyRole(['professor', 'aluno', 'encarregado']));
+    }
 }
