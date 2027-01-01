@@ -4,9 +4,26 @@
 @section('content')
 <div style="max-width: 800px; margin: 0 auto;">
     
-    <a href="{{ route('comunicados.index') }}" class="btn btn-secondary mb-4" style="border-radius: var(--radius-full);">
-        <i class="ph-bold ph-arrow-left"></i> Voltar ao Feed
-    </a>
+    <div class="flex justify-between items-center mb-4">
+        <a href="{{ route('comunicados.index') }}" class="btn btn-secondary" style="border-radius: var(--radius-full);">
+            <i class="ph-bold ph-arrow-left"></i> Voltar ao Feed
+        </a>
+
+        @if(auth()->user()?->podeGerirComunicacao())
+        <div class="flex gap-2">
+            <a href="{{ route('comunicados.edit', $comunicado) }}" class="btn btn-secondary">
+                <i class="ph-bold ph-pencil-simple"></i> Editar
+            </a>
+            <form action="{{ route('comunicados.destroy', $comunicado) }}" method="POST" onsubmit="return confirm('Tem a certeza que deseja eliminar este comunicado?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger">
+                    <i class="ph-bold ph-trash"></i> Eliminar
+                </button>
+            </form>
+        </div>
+        @endif
+    </div>
 
     <div class="card" style="padding: 40px;">
         <!-- Cabeçalho Institucional -->
@@ -21,13 +38,23 @@
         </div>
 
         <!-- Metadados -->
-        <div class="flex justify-between items-center bg-gray text-sm text-muted" style="background: var(--bg-body); padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 32px;">
+        @php
+            $estadoBadgeClass = match ($comunicado->estado) {
+                'publicado' => 'badge-green',
+                'rascunho' => 'badge-yellow',
+                default => 'badge-gray',
+            };
+        @endphp
+        <div class="flex justify-between items-center bg-gray text-sm text-muted" style="background: var(--bg-body); padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 32px; gap: 12px; flex-wrap: wrap;">
             <div class="flex gap-4">
                 <span><i class="ph-fill ph-calendar"></i> {{ $comunicado->data_publicacao ? $comunicado->data_publicacao->format('d/m/Y') : 'Data Indisponível' }}</span>
                 <span><i class="ph-fill ph-user"></i> {{ $comunicado->autor->name ?? 'Admin' }}</span>
             </div>
-            <div>
+            <div class="flex items-center gap-2">
                 <span class="badge badge-blue">{{ $comunicado->categoria->nome ?? 'Geral' }}</span>
+                @if(auth()->user()?->podeGerirComunicacao())
+                    <span class="badge {{ $estadoBadgeClass }}">{{ ucfirst($comunicado->estado) }}</span>
+                @endif
             </div>
         </div>
 

@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Categoria;
 use App\Http\Requests\StoreCategoriaRequest;
+use App\Models\Categoria;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CategoriaController extends Controller
 {
@@ -16,11 +17,15 @@ class CategoriaController extends Controller
 
     public function create()
     {
+        abort_unless(Auth::user()->podeGerirComunicacao(), 403, 'Acesso não autorizado.');
+
         return view('comunicacao.categorias.create');
     }
 
     public function store(StoreCategoriaRequest $request)
     {
+        abort_unless(Auth::user()->podeGerirComunicacao(), 403, 'Acesso não autorizado.');
+
         Categoria::create($request->validated());
         return redirect()->route('categorias.index')->with('success', 'Categoria criada com sucesso.');
     }
@@ -32,25 +37,32 @@ class CategoriaController extends Controller
 
     public function edit(Categoria $categoria)
     {
+        abort_unless(Auth::user()->podeGerirComunicacao(), 403, 'Acesso não autorizado.');
+
         return view('comunicacao.categorias.edit', compact('categoria'));
     }
 
     public function update(Request $request, Categoria $categoria)
     {
+        abort_unless(Auth::user()->podeGerirComunicacao(), 403, 'Acesso não autorizado.');
+
         $validated = $request->validate([
             'nome' => 'required|string|max:255',
             'descricao' => 'nullable|string|max:1000',
         ]);
-        
-        $validated['slug'] = \Illuminate\Support\Str::slug($validated['nome']);
-        
+
         $categoria->update($validated);
         return redirect()->route('categorias.index')->with('success', 'Categoria atualizada.');
     }
 
     public function destroy(Categoria $categoria)
     {
-        // Se a categoria tem comunicados afixados, devia lançar block, mas por agora delete on cascade ou fails safe.
+        abort_unless(Auth::user()->podeGerirComunicacao(), 403, 'Acesso não autorizado.');
+
+        if ($categoria->comunicados()->exists()) {
+            return back()->with('error', 'Não é possível remover esta categoria porque existem comunicados vinculados.');
+        }
+
         $categoria->delete();
         return redirect()->route('categorias.index')->with('success', 'Categoria removida.');
     }

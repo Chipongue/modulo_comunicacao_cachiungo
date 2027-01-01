@@ -23,6 +23,7 @@
                     <i class="ph ph-newspaper nav-icon"></i>
                     Comunicados
                 </a>
+                @if(Auth::user()?->podeGerirComunicacao())
                 <a href="{{ route('categorias.index') }}" class="nav-item {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
                     <i class="ph ph-tag nav-icon"></i>
                     Categorias
@@ -30,6 +31,11 @@
                 <a href="{{ route('departamentos.index') }}" class="nav-item {{ request()->routeIs('departamentos.*') ? 'active' : '' }}">
                     <i class="ph ph-briefcase nav-icon"></i>
                     Departamentos
+                </a>
+                @endif
+                <a href="{{ route('mensagens.index') }}" class="nav-item {{ request()->routeIs('mensagens.*') ? 'active' : '' }}">
+                    <i class="ph ph-chat-circle-dots nav-icon"></i>
+                    Linha Directa
                 </a>
             </nav>
         </aside>
@@ -43,11 +49,22 @@
                     @yield('header_title', 'Painel Geral')
                 </div>
                 
-                <div class="header-user">
-                    <span>{{ Auth::user()->name ?? 'Utilizador' }}</span>
-                    <div class="avatar">
-                        {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
+                <div class="header-user" style="display: flex; align-items: center; gap: 15px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span>{{ Auth::user()->name ?? 'Utilizador' }}</span>
+                        <div class="avatar">
+                            {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
+                        </div>
                     </div>
+                    
+                    @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" style="background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 5px; font-family: 'Inter', sans-serif;">
+                            <i class="ph ph-sign-out"></i> Sair
+                        </button>
+                    </form>
+                    @endauth
                 </div>
             </header>
 
@@ -60,10 +77,24 @@
                     </div>
                 @endif
                 
-                @if ($errors->any())
+                @if (session('error'))
                     <div class="alert alert-error">
                         <i class="ph-fill ph-warning-circle" style="font-size: 1.2rem;"></i>
-                        Existem erros no formulário. Verifique abaixo.
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-error" style="align-items: flex-start;">
+                        <i class="ph-fill ph-warning-circle" style="font-size: 1.2rem; margin-top: 2px;"></i>
+                        <div>
+                            <div>Existem erros no formulário. Verifique abaixo:</div>
+                            <ul style="margin: 6px 0 0 18px; font-weight: 400; font-size: 0.9rem;">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
                 @endif
 
